@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ascensio | Command Center</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+</head>
+<body class="dark-mode">
+
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+<div class="global-energy-bar" id="globalEnergyBar"></div>
+
+<!-- AUTH -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-orbs"><div class="auth-orb a1"></div><div class="auth-orb a2"></div></div>
+  <div class="auth-card glass-card">
+    <div class="auth-logo"><div class="logo-icon"><i class="fas fa-bolt"></i></div><div class="auth-logo-text">ASCENSIO<span>//SYS</span></div></div>
+    <div class="auth-subtitle">Command Center v4.0 — Personal OS</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Войти</button>
+      <button class="auth-tab" data-tab="register">Создать аккаунт</button>
+    </div>
+    <div class="auth-form active" id="loginForm">
+      <div class="auth-ig"><i class="fas fa-user"></i><input type="text" id="loginUsername" placeholder="Имя пользователя"></div>
+      <div class="auth-ig"><i class="fas fa-lock"></i><input type="password" id="loginPassword" placeholder="Пароль"></div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="btn-auth" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Войти в систему</button>
+      <div class="auth-hint"><i class="fas fa-database"></i> Данные хранятся локально в браузере.</div>
+    </div>
+    <div class="auth-form" id="registerForm">
+      <div class="auth-ig"><i class="fas fa-user"></i><input type="text" id="regUsername" placeholder="Никнейм (2–20 символов)"></div>
+      <div class="auth-ig"><i class="fas fa-id-badge"></i><input type="text" id="regDisplayName" placeholder="Отображаемое имя"></div>
+      <div class="auth-ig"><i class="fas fa-lock"></i><input type="password" id="regPassword" placeholder="Пароль (мин. 4 символа)"></div>
+      <div class="auth-error" id="registerError"></div>
+      <button class="btn-auth" id="registerBtn"><i class="fas fa-user-plus"></i> Создать аккаунт</button>
+      <div class="auth-hint"><i class="fas fa-shield-alt"></i> Никнейм уникален. У каждого свои данные.</div>
+    </div>
+    <div class="auth-users-count" id="authUsersCount"></div>
+  </div>
+</div>
+
+<!-- DEEP WORK OVERLAY -->
+<div id="deepWorkOverlay" class="deep-work-overlay hidden">
+  <div class="dw-content">
+    <div class="dw-header"><div class="dw-logo"><i class="fas fa-brain"></i></div><h2 class="dw-title">DEEP WORK</h2><p class="dw-sub">Тотальная концентрация</p></div>
+    <div class="dw-timer-wrap">
+      <svg class="dw-svg" viewBox="0 0 200 200"><circle class="dw-bg" cx="100" cy="100" r="88"/><circle class="dw-prog" id="dwCircle" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="0"/></svg>
+      <div class="dw-center"><div class="dw-time" id="dwDisplay">25:00</div><div class="dw-lbl" id="dwLabel">ФОКУС</div></div>
+    </div>
+    <div class="breath-guide"><div class="breath-circle" id="breathCircle"></div><div class="breath-label" id="breathLabel">Дыши</div></div>
+    <div class="dw-task-box"><div class="dw-task-lbl">Задача:</div><div id="dwTask">Нет активной задачи</div></div>
+    <div class="dw-time-row"><label>Мин:</label><input type="number" id="dwCustomTime" value="25" min="1" max="120" class="small-input"><button class="dw-btn sm" id="dwSetTime">Ок</button></div>
+    <div class="dw-controls">
+      <button class="dw-btn" id="dwStart"><i class="fas fa-play"></i></button>
+      <button class="dw-btn sec" id="dwPause"><i class="fas fa-pause"></i></button>
+      <button class="dw-btn danger" id="dwExit"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="dw-ambient">
+      <button class="amb-btn active" data-sound="rain"><i class="fas fa-cloud-rain"></i> Дождь</button>
+      <button class="amb-btn" data-sound="white"><i class="fas fa-wind"></i> White</button>
+      <button class="amb-btn" data-sound="brown"><i class="fas fa-water"></i> Brown</button>
+      <button class="amb-btn" data-sound="off"><i class="fas fa-volume-mute"></i> Тишь</button>
+    </div>
+  </div>
+</div>
+
+<!-- REFLECTION MODAL -->
+<div id="reflectionModal" class="modal-overlay hidden">
+  <div class="modal-card glass-card">
+    <div class="modal-hdr"><i class="fas fa-moon"></i><h3>Итог дня</h3></div>
+    <p class="modal-desc">Зафиксируй сегодняшний день перед выходом</p>
+    <div class="mood-row"><span>Настроение:</span>
+      <div class="mood-btns">
+        <button class="mood-btn" data-mood="1">😤</button><button class="mood-btn" data-mood="2">😕</button>
+        <button class="mood-btn active" data-mood="3">😐</button><button class="mood-btn" data-mood="4">😊</button>
+        <button class="mood-btn" data-mood="5">🔥</button>
+      </div>
+    </div>
+    <textarea id="reflectionText" class="refl-ta" placeholder="Что сделал? Что завтра?..." rows="3"></textarea>
+    <div class="modal-actions">
+      <button class="btn-mini" id="skipReflection">Пропустить</button>
+      <button class="btn-auth" id="saveReflection" style="padding:10px 20px;font-size:.85rem"><i class="fas fa-save"></i> Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- PANIC MODAL -->
+<div id="panicModal" class="modal-overlay hidden">
+  <div class="modal-card glass-card" style="border-color:rgba(255,94,94,.4)">
+    <div class="modal-hdr" style="color:var(--red)"><i class="fas fa-radiation"></i><h3>PANIC MODE</h3></div>
+    <p class="modal-desc">Сессия завершится. Данные сохранены.</p>
+    <div class="modal-actions">
+      <button class="btn-mini" id="cancelPanic">Отмена</button>
+      <button class="btn-auth" id="confirmPanic" style="padding:10px 20px;background:var(--red);color:#fff"><i class="fas fa-bolt"></i> Активировать</button>
+    </div>
+  </div>
+</div>
+
+<!-- DESTRUCT MODAL -->
+<div id="destructModal" class="modal-overlay hidden">
+  <div class="modal-card glass-card" style="border-color:rgba(255,94,94,.6)">
+    <div class="modal-hdr" style="color:var(--red)"><i class="fas fa-skull"></i><h3>УДАЛЕНИЕ АККАУНТА</h3></div>
+    <p class="modal-desc">Необратимо. Введи <strong>DELETE_MY_ACCOUNT</strong>:</p>
+    <input type="text" id="destructInput" class="auth-standalone" placeholder="DELETE_MY_ACCOUNT">
+    <div class="modal-actions">
+      <button class="btn-mini" id="cancelDestruct">Отмена</button>
+      <button class="btn-auth" id="confirmDestruct" style="padding:10px 20px;background:var(--red);color:#fff"><i class="fas fa-trash"></i> Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ENERGY CHECK MODAL -->
+<div id="energyModal" class="modal-overlay hidden">
+  <div class="modal-card glass-card">
+    <div class="modal-hdr"><i class="fas fa-bolt" style="color:var(--gold)"></i><h3>Уровень энергии</h3></div>
+    <p class="modal-desc" id="energyModalTime">Как твоя энергия сейчас?</p>
+    <div class="energy-slider-wrap">
+      <input type="range" id="energySlider" min="1" max="10" value="7" class="energy-slider">
+      <div class="energy-slider-val"><span id="energySliderVal">7</span>/10</div>
+    </div>
+    <div class="energy-labels"><span>😴 Истощён</span><span>⚡ Максимум</span></div>
+    <div class="modal-actions"><button class="btn-auth" id="saveEnergyCheck" style="padding:10px 20px">Сохранить</button></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appWrapper" class="app-wrapper hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon"><i class="fas fa-bolt"></i></div><div class="logo-text">ASCENSIO<span>//SYS</span></div></div>
+    <div class="sidebar-profile" id="sidebarProfile">
+      <div class="sp-avatar" id="spAvatar">A</div>
+      <div class="sp-info"><div class="sp-name" id="spName">User</div><div class="sp-level" id="spLevel">Level 1 · Beginner</div></div>
+      <div class="sp-status online"></div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar-info"><span class="xp-label">XP</span><span class="xp-val" id="xpValue">0 / 100</span></div>
+      <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+    </div>
+    <div class="gp-mini" id="gpMini">
+      <svg viewBox="0 0 60 60" class="gp-svg"><circle class="gp-bg" cx="30" cy="30" r="24"/><circle class="gp-fill" id="gpCircle" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/></svg>
+      <div class="gp-info"><div class="gp-pct" id="gpPct">0%</div><div class="gp-lbl">День</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="tasks"><i class="fas fa-check-square"></i><span>Task Core</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="energy"><i class="fas fa-bolt"></i><span>Energy</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="skilltree"><i class="fas fa-project-diagram"></i><span>Skill Tree</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="academy"><i class="fas fa-graduation-cap"></i><span>Academy</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="wisdom"><i class="fas fa-fire"></i><span>Source of Power</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="stats"><i class="fas fa-chart-line"></i><span>Analytics</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="review"><i class="fas fa-calendar-check"></i><span>Weekly Review</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="mental"><i class="fas fa-brain"></i><span>Mental Models</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="leaderboard"><i class="fas fa-trophy"></i><span>Network</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="automation"><i class="fas fa-robot"></i><span>Automation</span><div class="nav-ind"></div></a>
+      <a href="#" class="nav-item" data-page="profile"><i class="fas fa-user-astronaut"></i><span>Profile</span><div class="nav-ind"></div></a>
+      <div class="nav-divider"></div>
+      <a href="#" class="nav-item nav-dw" id="deepWorkBtn"><i class="fas fa-brain"></i><span>Deep Work</span><span class="nav-badge">PRO</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="theme-row">
+        <button id="themeToggle" class="theme-btn"><i class="fas fa-moon" id="themeIcon"></i><span id="themeLabel">Light Mode</span></button>
+        <div class="accent-dots">
+          <div class="accent-dot gold active" data-accent="gold"></div>
+          <div class="accent-dot blue" data-accent="blue"></div>
+          <div class="accent-dot green" data-accent="green"></div>
+          <div class="accent-dot purple" data-accent="purple"></div>
+        </div>
+      </div>
+      <button id="panicBtn" class="panic-btn"><i class="fas fa-radiation"></i> Panic Mode</button>
+      <button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i><span>Выйти</span></button>
+    </div>
+  </aside>
+
+  <button class="burger-btn" id="burgerBtn"><i class="fas fa-bars"></i></button>
+
+  <main class="main-content" id="mainContent">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left"><div class="topbar-greeting" id="topbarGreeting">Добро пожаловать</div></div>
+      <div class="topbar-right">
+        <div class="crypto-ticker" id="cryptoTicker">
+          <span id="tickerBTC"><i class="fab fa-bitcoin"></i> BTC: ...</span>
+          <span class="tsep">|</span><span id="tickerETH"><i class="fab fa-ethereum"></i> ETH: ...</span>
+          <span class="tsep">|</span><span id="tickerTON">TON: ...</span>
+        </div>
+        <div class="topbar-widget" id="weatherWidget"><i class="fas fa-cloud-sun"></i><span id="topWeather">...</span></div>
+        <div class="topbar-xp"><i class="fas fa-star"></i><span id="topbarXPValue">0 XP</span></div>
+        <div class="topbar-avatar" id="topbarAvatar">A</div>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header"><h1 class="page-title">Command Center <span class="pulse-dot"></span></h1><div class="header-meta" id="currentDate"></div></div>
+      <div class="stats-grid">
+        <div class="stat-card glass-card animate-in"><div class="stat-icon"><i class="fas fa-bullseye"></i></div><div class="stat-info"><div class="stat-value" id="statTasksDone">0</div><div class="stat-label">Задач выполнено</div></div></div>
+        <div class="stat-card glass-card animate-in" style="animation-delay:.1s"><div class="stat-icon orange"><i class="fas fa-fire"></i></div><div class="stat-info"><div class="stat-value" id="statStreak">1</div><div class="stat-label">Дней подряд</div></div></div>
+        <div class="stat-card glass-card animate-in" style="animation-delay:.2s"><div class="stat-icon green"><i class="fas fa-clock"></i></div><div class="stat-info"><div class="stat-value" id="statFocusTime">00:00</div><div class="stat-label">Фокус сегодня</div></div></div>
+        <div class="stat-card glass-card animate-in" style="animation-delay:.3s"><div class="stat-icon purple"><i class="fas fa-star"></i></div><div class="stat-info"><div class="stat-value" id="statXP">0</div><div class="stat-label">XP</div></div></div>
+      </div>
+      <div class="gp-section animate-in" style="animation-delay:.35s">
+        <div class="glass-card gp-card">
+          <div class="gp-large-wrap">
+            <svg viewBox="0 0 160 160" class="gp-large-svg"><circle class="gp-bg" cx="80" cy="80" r="70"/><circle class="gp-fill" id="gpLargeCircle" cx="80" cy="80" r="70" stroke-dasharray="439.8" stroke-dashoffset="439.8"/></svg>
+            <div class="gp-large-center"><div class="gp-large-pct" id="gpLargePct">0%</div><div class="gp-large-lbl">Прогресс дня</div></div>
+          </div>
+          <div class="gp-breakdown"><div class="gpb-item"><div class="gpb-dot tasks"></div><span>Задачи: <strong id="gpbTasks">0%</strong></span></div><div class="gpb-item"><div class="gpb-dot focus"></div><span>Фокус: <strong id="gpbFocus">0%</strong></span></div></div>
+        </div>
+        <div class="glass-card clock-card animate-in" style="animation-delay:.4s">
+          <div class="clock-display" id="clockDisplay">00:00:00</div>
+          <div class="clock-date" id="clockDateFull"></div>
+          <div class="clock-greeting" id="clockGreeting"></div>
+          <!-- Energy indicator on dashboard -->
+          <div class="energy-dash-row" id="energyDashRow">
+            <i class="fas fa-bolt" style="color:var(--gold)"></i>
+            <span class="energy-dash-label">Энергия:</span>
+            <div class="energy-dash-bar"><div id="energyDashFill" style="width:70%"></div></div>
+            <span id="energyDashVal" style="color:var(--gold);font-weight:700">7/10</span>
+          </div>
+        </div>
+        <div class="glass-card timer-card animate-in" style="animation-delay:.5s">
+          <h3 class="card-title"><i class="fas fa-hourglass-half"></i> Pomodoro Focus</h3>
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-label" id="timerLabel">Фокус</div>
+          <div class="timer-custom-row">
+            <input type="number" id="timerCustomMin" placeholder="мин" min="1" max="120" class="small-input">
+            <button class="mode-btn" id="setCustomTimer">Задать</button>
+          </div>
+          <div class="timer-controls">
+            <button class="timer-btn" id="timerStart"><i class="fas fa-play"></i></button>
+            <button class="timer-btn secondary" id="timerPause"><i class="fas fa-pause"></i></button>
+            <button class="timer-btn danger" id="timerReset"><i class="fas fa-redo"></i></button>
+          </div>
+          <div class="timer-modes">
+            <button class="mode-btn active" data-minutes="25" data-label="Фокус">Focus 25</button>
+            <button class="mode-btn" data-minutes="5" data-label="Пауза">Break 5</button>
+            <button class="mode-btn" data-minutes="15" data-label="Длинная пауза">Long 15</button>
+          </div>
+          <div class="focus-today" id="focusTodaySummary">Сегодня: 0 ч 0 мин</div>
+        </div>
+      </div>
+      <div class="widgets-row">
+        <div class="glass-card widget-card animate-in" style="animation-delay:.55s"><div class="widget-icon bitcoin"><i class="fab fa-bitcoin"></i></div><div class="widget-info"><div class="widget-val" id="widgetBTC">Загрузка...</div><div class="widget-label">Bitcoin</div></div><div class="widget-change" id="widgetBTCChange"></div></div>
+        <div class="glass-card widget-card animate-in" style="animation-delay:.6s"><div class="widget-icon weather"><i class="fas fa-cloud-sun"></i></div><div class="widget-info"><div class="widget-val" id="widgetWeatherVal">Загрузка...</div><div class="widget-label" id="widgetWeatherCity">Погода</div></div></div>
+        <div class="glass-card quote-mini animate-in" style="animation-delay:.65s;flex:2"><div class="quote-icon"><i class="fas fa-quote-left"></i></div><div id="dailyQuote" class="quote-text">Загрузка мудрости...</div><button class="refresh-btn" id="refreshDailyQuote"><i class="fas fa-sync-alt"></i></button></div>
+      </div>
+      <div class="glass-card sys-log-card animate-in" style="animation-delay:.7s">
+        <div class="log-header"><h3 class="card-title"><i class="fas fa-terminal"></i> System Log</h3><button class="btn-mini" id="clearLog">Очистить</button></div>
+        <div class="system-log" id="systemLog"></div>
+      </div>
+    </div>
+
+    <!-- ===== TASKS ===== -->
+    <div class="page" id="page-tasks">
+      <div class="page-header"><h1 class="page-title">Task Core <span class="badge" id="taskBadge">0</span></h1><div class="header-meta">Управление задачами</div></div>
+      <!-- ANTI-PROCRASTINATION PANEL -->
+      <div class="glass-card panic-task-card animate-in" id="antiProcPanel" style="display:none">
+        <div class="ap-header"><i class="fas fa-bolt" style="color:var(--red)"></i><strong>ANTI-PROCRASTINATION</strong><button class="btn-mini" id="closeAntiProc" style="margin-left:auto"><i class="fas fa-times"></i></button></div>
+        <p class="ap-desc">Забудь об остальном. Просто сделай <strong>2 минуты</strong>.</p>
+        <div class="ap-task" id="apTask">—</div>
+        <div class="ap-timer" id="apTimer">02:00</div>
+        <div class="ap-controls">
+          <button class="btn-auth" id="apStart" style="padding:8px 20px"><i class="fas fa-play"></i> Старт 2 мин</button>
+          <button class="btn-mini" id="apSkip">Другая задача</button>
+        </div>
+      </div>
+      <div class="task-main glass-card animate-in">
+        <div class="task-progress-section">
+          <div class="progress-info"><span>Прогресс дня</span><span id="progressText">0%</span></div>
+          <div class="progress-container"><div id="progressBar" class="progress-bar"><div class="progress-shine"></div></div></div>
+        </div>
+        <div class="task-input-area">
+          <div class="task-input-wrapper"><i class="fas fa-plus task-input-icon"></i><input type="text" id="taskInput" placeholder="Добавить задачу..."></div>
+          <select id="taskPriority" class="priority-select"><option value="high">🔴 High</option><option value="medium" selected>🟡 Mid</option><option value="low">🟢 Low</option></select>
+          <select id="taskTag" class="priority-select"><option value="">🏷 Тег</option><option value="work">💼 Work</option><option value="study">📚 Study</option><option value="life">🌱 Life</option><option value="faith">✝️ Faith</option><option value="health">💪 Health</option><option value="intellect">🧠 Intellect</option><option value="strength">💪 Strength</option></select>
+          <button id="addTaskBtn" class="btn-add"><i class="fas fa-plus"></i> Добавить</button>
+          <button id="panicTaskBtn" class="btn-add" style="background:var(--red);color:#fff" title="Anti-Procrastination"><i class="fas fa-bolt"></i></button>
+        </div>
+        <div class="kbd-hint"><kbd>N</kbd> новая задача &nbsp;<kbd>Space</kbd> таймер &nbsp;<kbd>Ctrl+D</kbd> Deep Work</div>
+        <div class="task-filters">
+          <button class="filter-btn active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="active">Активные</button>
+          <button class="filter-btn" data-filter="completed">Завершённые</button>
+          <div class="filter-sep"></div>
+          <button class="filter-btn tag-filter" data-tag="">Все теги</button>
+          <button class="filter-btn tag-filter" data-tag="work">💼</button>
+          <button class="filter-btn tag-filter" data-tag="study">📚</button>
+          <button class="filter-btn tag-filter" data-tag="life">🌱</button>
+          <button class="filter-btn tag-filter" data-tag="faith">✝️</button>
+          <button class="filter-btn tag-filter" data-tag="health">💪</button>
+          <button class="filter-btn danger" id="clearCompleted">Очистить завершённые</button>
+        </div>
+        <ul id="taskList" class="task-list"></ul>
+      </div>
+    </div>
+
+    <!-- ===== ENERGY TRACKER ===== -->
+    <div class="page" id="page-energy">
+      <div class="page-header"><h1 class="page-title">Energy Management <i class="fas fa-bolt" style="font-size:1.3rem;margin-left:8px;color:var(--gold)"></i></h1><div class="header-meta">Управление энергией по хронотипам</div></div>
+      <div class="energy-grid">
+        <div class="glass-card animate-in">
+          <h3 class="card-title"><i class="fas fa-plus-circle"></i> Зафиксировать энергию</h3>
+          <div class="energy-log-form">
+            <div class="energy-time-label" id="energyTimeNow">Сейчас: --:--</div>
+            <div class="energy-slider-wrap">
+              <input type="range" id="mainEnergySlider" min="1" max="10" value="7" class="energy-slider">
+              <div class="energy-slider-val"><span id="mainEnergyVal">7</span>/10</div>
+            </div>
+            <div class="energy-labels"><span>😴 Истощён</span><span>⚡ Максимум</span></div>
+            <div class="energy-context">
+              <label>Контекст:</label>
+              <select id="energyContext" class="priority-select" style="flex:1">
+                <option value="work">💼 Работа</option>
+                <option value="study">📚 Учёба</option>
+                <option value="sport">🏃 Спорт</option>
+                <option value="rest">😌 Отдых</option>
+                <option value="creative">🎨 Творчество</option>
+              </select>
+            </div>
+            <button class="btn-add" id="logEnergyBtn" style="align-self:flex-start"><i class="fas fa-save"></i> Зафиксировать</button>
+          </div>
+        </div>
+        <div class="glass-card animate-in" style="animation-delay:.1s">
+          <h3 class="card-title"><i class="fas fa-chart-area"></i> График энергии сегодня</h3>
+          <canvas id="energyChart" height="180"></canvas>
+        </div>
+        <div class="glass-card animate-in" style="animation-delay:.2s">
+          <h3 class="card-title"><i class="fas fa-lightbulb"></i> Корреляция: Энергия → Задачи</h3>
+          <div id="energyInsight" class="energy-insight">
+            <div class="insight-item"><i class="fas fa-chart-line"></i> <span id="insightPeak">Загрузка...</span></div>
+            <div class="insight-item"><i class="fas fa-calendar-day"></i> <span id="insightBest">—</span></div>
+            <div class="insight-item"><i class="fas fa-exclamation-triangle"></i> <span id="insightLow">—</span></div>
+          </div>
+        </div>
+        <div class="glass-card animate-in" style="animation-delay:.3s">
+          <h3 class="card-title"><i class="fas fa-history"></i> История (7 дней)</h3>
+          <div id="energyHistory" class="energy-history"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SKILL TREE ===== -->
+    <div class="page" id="page-skilltree">
+      <div class="page-header"><h1 class="page-title">Skill Tree <i class="fas fa-project-diagram" style="font-size:1.3rem;margin-left:8px"></i></h1><div class="header-meta">RPG-прокачка персонажа</div></div>
+      <div class="skilltree-layout">
+        <div class="glass-card skill-stats animate-in">
+          <h3 class="card-title"><i class="fas fa-user-ninja"></i> Статы персонажа</h3>
+          <div class="char-stats" id="charStats"></div>
+        </div>
+        <div class="glass-card skill-tree-wrap animate-in" style="animation-delay:.1s">
+          <h3 class="card-title"><i class="fas fa-sitemap"></i> Дерево навыков</h3>
+          <div id="skillTree" class="skill-tree"></div>
+        </div>
+        <div class="glass-card skill-log animate-in" style="animation-delay:.2s">
+          <h3 class="card-title"><i class="fas fa-list"></i> Прокачанные навыки</h3>
+          <div id="skillLog" class="skill-log-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ACADEMY (FULL PLAYER) ===== -->
+    <div class="page" id="page-academy">
+      <div class="page-header" id="academyPageHeader">
+        <h1 class="page-title">Academy <i class="fas fa-graduation-cap" style="font-size:1.3rem;margin-left:8px"></i></h1>
+        <div class="header-meta">База знаний с встроенным плеером</div>
+      </div>
+      <!-- COURSE GRID VIEW -->
+      <div id="academyGrid-wrap">
+        <div class="academy-search animate-in"><i class="fas fa-search"></i><input type="text" id="academySearch" placeholder="Поиск курсов..."></div>
+        <div class="academy-tags animate-in" style="animation-delay:.1s">
+          <button class="tag-btn active" data-tag="all">Все</button>
+          <button class="tag-btn" data-tag="frontend">#Frontend</button>
+          <button class="tag-btn" data-tag="backend">#Backend</button>
+          <button class="tag-btn" data-tag="language">#English</button>
+          <button class="tag-btn" data-tag="bible">#Bible</button>
+          <button class="tag-btn" data-tag="mindset">#Mindset</button>
+        </div>
+        <div class="academy-grid" id="academyGrid"></div>
+      </div>
+      <!-- COURSE PLAYER VIEW -->
+      <div id="coursePlayer" class="course-player hidden">
+        <div class="player-topbar">
+          <button class="btn-mini" id="backToGrid"><i class="fas fa-arrow-left"></i> Все курсы</button>
+          <div class="player-course-title" id="playerCourseTitle">Курс</div>
+          <div class="player-progress-info" id="playerProgressInfo">0 / 0</div>
+        </div>
+        <div class="player-layout">
+          <!-- Sidebar nav -->
+          <div class="player-sidebar" id="playerSidebar"></div>
+          <!-- Viewport -->
+          <div class="player-viewport">
+            <div id="playerSkeleton" class="player-skeleton hidden">
+              <div class="skeleton-line lg"></div><div class="skeleton-line md"></div><div class="skeleton-line sm"></div>
+            </div>
+            <div id="lessonViewport" class="lesson-viewport"></div>
+            <div class="player-controlbar">
+              <button class="btn-mini" id="prevLesson"><i class="fas fa-arrow-left"></i> Назад</button>
+              <div class="lesson-pos" id="lessonPos">1 / 1</div>
+              <button class="btn-auth" id="completeLesson" style="padding:8px 20px;font-size:.82rem"><i class="fas fa-check"></i> Завершить и далее</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== WISDOM ===== -->
+    <div class="page" id="page-wisdom">
+      <div class="page-header"><h1 class="page-title">Source of Power</h1><div class="header-meta">Принципы, вера и ментальная сила</div></div>
+      <div class="wisdom-main">
+        <div class="wisdom-hero glass-card animate-in">
+          <div class="wisdom-cross"><i class="fas fa-cross"></i></div>
+          <div id="wisdomQuote" class="wisdom-quote-text">"Нажми, чтобы получить мудрость"</div>
+          <button id="generateQuote" class="btn-wisdom"><i class="fas fa-bolt"></i> Получить фокус</button>
+        </div>
+        <div class="wisdom-grid">
+          <div class="wisdom-card glass-card animate-in" style="animation-delay:.1s">
+            <div class="wisdom-card-icon"><i class="fas fa-bible"></i></div>
+            <h3>Стих дня</h3>
+            <div id="bibleVerse" class="wisdom-verse">Загрузка...</div>
+            <div id="bibleRef" class="wisdom-ref"></div>
+          </div>
+          <div class="wisdom-card glass-card animate-in" style="animation-delay:.2s">
+            <div class="wisdom-card-icon orange"><i class="fas fa-brain"></i></div>
+            <h3>Аффирмация</h3>
+            <div id="affirmation" class="wisdom-verse">Загрузка...</div>
+            <button id="newAffirmation" class="btn-mini"><i class="fas fa-refresh"></i> Обновить</button>
+          </div>
+          <div class="wisdom-card glass-card animate-in" style="animation-delay:.3s">
+            <div class="wisdom-card-icon green"><i class="fas fa-scroll"></i></div>
+            <h3>Мои принципы</h3>
+            <ul class="principles-list">
+              <li><i class="fas fa-check"></i> Управлять эмоциями, не реагировать</li>
+              <li><i class="fas fa-check"></i> Действовать в тишине</li>
+              <li><i class="fas fa-check"></i> Дисциплина важнее мотивации</li>
+              <li><i class="fas fa-check"></i> Вера — основа всего</li>
+            </ul>
+          </div>
+        </div>
+        <div class="glass-card animate-in" style="animation-delay:.4s">
+          <h3 class="card-title"><i class="fas fa-book-open"></i> Дневник рефлексий</h3>
+          <div id="reflectionsList" class="reflections-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ANALYTICS ===== -->
+    <div class="page" id="page-stats">
+      <div class="page-header"><h1 class="page-title">Analytics</h1><div class="header-meta">Прогресс в цифрах</div></div>
+      <div class="stats-overview">
+        <div class="glass-card big-stat animate-in"><div class="big-stat-number" id="totalTasks">0</div><div class="big-stat-label">Всего задач</div><div class="big-stat-icon"><i class="fas fa-list-check"></i></div></div>
+        <div class="glass-card big-stat animate-in" style="animation-delay:.1s"><div class="big-stat-number" id="completedPercent">0%</div><div class="big-stat-label">Завершено</div><div class="big-stat-icon orange"><i class="fas fa-trophy"></i></div></div>
+        <div class="glass-card big-stat animate-in" style="animation-delay:.2s"><div class="big-stat-number" id="focusSessions">0</div><div class="big-stat-label">Pomodoro-сессий</div><div class="big-stat-icon green"><i class="fas fa-hourglass-end"></i></div></div>
+        <div class="glass-card big-stat animate-in" style="animation-delay:.3s"><div class="big-stat-number" id="totalXPStat">0</div><div class="big-stat-label">Набрано XP</div><div class="big-stat-icon purple"><i class="fas fa-star"></i></div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="glass-card chart-card animate-in" style="animation-delay:.3s"><h3 class="card-title"><i class="fas fa-chart-bar"></i> Приоритеты</h3><canvas id="priorityChart" height="200"></canvas></div>
+        <div class="glass-card chart-card animate-in" style="animation-delay:.4s"><h3 class="card-title"><i class="fas fa-chart-pie"></i> Статус задач</h3><canvas id="statusChart" height="200"></canvas></div>
+      </div>
+      <div class="glass-card activity-card animate-in" style="animation-delay:.5s"><h3 class="card-title"><i class="fas fa-calendar-check"></i> Активность (7 дней)</h3><div class="activity-grid" id="activityGrid"></div></div>
+      <div class="glass-card chart-card animate-in" style="animation-delay:.6s"><h3 class="card-title"><i class="fas fa-chart-line"></i> XP по дням</h3><canvas id="xpChart" height="150"></canvas></div>
+      <div class="glass-card animate-in" style="animation-delay:.7s"><h3 class="card-title"><i class="fas fa-history"></i> Фокус-сессии (сегодня)</h3><div id="focusHistoryList" class="focus-history-list"></div></div>
+    </div>
+
+    <!-- ===== WEEKLY REVIEW ===== -->
+    <div class="page" id="page-review">
+      <div class="page-header"><h1 class="page-title">Weekly Review <i class="fas fa-calendar-check" style="font-size:1.3rem;margin-left:8px"></i></h1><div class="header-meta">Автоматизированная рефлексия недели</div></div>
+      <div class="review-layout">
+        <div class="glass-card animate-in">
+          <h3 class="card-title"><i class="fas fa-chart-bar"></i> Итоги недели</h3>
+          <div id="weekSummary" class="week-summary"></div>
+        </div>
+        <div class="glass-card animate-in" style="animation-delay:.1s">
+          <h3 class="card-title"><i class="fas fa-robot"></i> ИИ-анализ</h3>
+          <div id="aiInsights" class="ai-insights"></div>
+        </div>
+        <div class="glass-card animate-in" style="animation-delay:.2s">
+          <h3 class="card-title"><i class="fas fa-question-circle"></i> 3 вопроса недели</h3>
+          <div class="review-questions">
+            <div class="review-q"><label>Что было самым трудным?</label><textarea id="rq1" class="refl-ta" rows="2" placeholder="..."></textarea></div>
+            <div class="review-q"><label>Что тебя отвлекало?</label><textarea id="rq2" class="refl-ta" rows="2" placeholder="..."></textarea></div>
+            <div class="review-q"><label>Главный урок недели?</label><textarea id="rq3" class="refl-ta" rows="2" placeholder="..."></textarea></div>
+          </div>
+          <button class="btn-add" id="saveWeekReview" style="margin-top:12px"><i class="fas fa-save"></i> Сохранить</button>
+        </div>
+        <div class="glass-card animate-in" style="animation-delay:.3s">
+          <h3 class="card-title"><i class="fas fa-history"></i> Архив обзоров</h3>
+          <div id="reviewArchive" class="review-archive"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MENTAL MODELS ===== -->
+    <div class="page" id="page-mental">
+      <div class="page-header"><h1 class="page-title">Mental Models <i class="fas fa-brain" style="font-size:1.3rem;margin-left:8px"></i></h1><div class="header-meta">Когнитивные инструменты и модели мышления</div></div>
+      <div class="mental-search-row animate-in">
+        <div class="academy-search" style="flex:1"><i class="fas fa-search"></i><input type="text" id="mentalSearch" placeholder="Поиск модели..."></div>
+        <select id="mentalFilter" class="priority-select">
+          <option value="all">Все категории</option>
+          <option value="decision">🎯 Решения</option>
+          <option value="thinking">🧠 Мышление</option>
+          <option value="productivity">⚡ Продуктивность</option>
+          <option value="bias">🪞 Когнитивные искажения</option>
+        </select>
+      </div>
+      <!-- Context suggestion -->
+      <div id="mentalContextSuggest" class="glass-card animate-in mental-suggest hidden" style="animation-delay:.1s"></div>
+      <div class="mental-grid" id="mentalGrid"></div>
+      <!-- Mental Model Detail Modal -->
+      <div id="mentalModal" class="modal-overlay hidden">
+        <div class="modal-card glass-card mental-modal-card">
+          <div class="mental-modal-header" id="mentalModalHeader"></div>
+          <div class="mental-modal-body" id="mentalModalBody"></div>
+          <div class="mental-apply-section">
+            <h4>Применить к текущей ситуации:</h4>
+            <textarea id="mentalApplyText" class="refl-ta" rows="3" placeholder="Как эта модель применима к тому, над чем ты сейчас работаешь?"></textarea>
+            <div class="modal-actions">
+              <button class="btn-mini" id="closeMentalModal">Закрыть</button>
+              <button class="btn-add" id="saveMentalApply" style="padding:8px 16px"><i class="fas fa-save"></i> Сохранить применение</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LEADERBOARD ===== -->
+    <div class="page" id="page-leaderboard">
+      <div class="page-header"><h1 class="page-title">Global Network</h1><div class="header-meta">Локальная репутационная экосистема</div></div>
+      <div class="glass-card energy-card animate-in">
+        <h3 class="card-title"><i class="fas fa-bolt"></i> Энергия системы</h3>
+        <div class="energy-display"><div class="energy-value" id="energyValue">0</div><div class="energy-label">задач выполнено всеми</div></div>
+        <div class="energy-bar-wrap"><div class="energy-bar" id="energyBar" style="width:0%"></div></div>
+        <div class="energy-sub" id="energySub">Пользователей: 0</div>
+      </div>
+      <div class="glass-card animate-in" style="animation-delay:.2s">
+        <div class="lb-header"><h3 class="card-title"><i class="fas fa-trophy"></i> Таблица лидеров</h3><button class="btn-mini" id="refreshLeaderboard"><i class="fas fa-sync-alt"></i></button></div>
+        <div id="leaderboardList" class="leaderboard-list"></div>
+      </div>
+    </div>
+
+    <!-- ===== AUTOMATION ===== -->
+    <div class="page" id="page-automation">
+      <div class="page-header"><h1 class="page-title">Automation</h1><div class="header-meta">IF / THEN логика</div></div>
+      <div class="glass-card animate-in">
+        <h3 class="card-title"><i class="fas fa-plus-circle"></i> Создать триггер</h3>
+        <div class="automation-builder">
+          <div class="auto-row"><label>ЕСЛИ</label><select id="autoCondition" class="auto-select"><option value="timer_done">Таймер завершён</option><option value="tasks_5">Выполнено 5 задач</option><option value="tasks_10">Выполнено 10 задач</option><option value="xp_100">Набрано 100 XP</option><option value="streak_3">Стрик 3 дня</option><option value="login">При входе</option></select></div>
+          <div class="auto-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="auto-row"><label>ТО</label><select id="autoAction" class="auto-select"><option value="add_task">Добавить задачу</option><option value="show_toast">Уведомление</option><option value="play_chime">Звуковой сигнал</option><option value="add_xp">+10 XP бонус</option></select></div>
+          <div class="auto-row"><label>Параметр:</label><input type="text" id="autoParam" class="auto-input" placeholder="Текст..."></div>
+          <button class="btn-add" id="addAutomation"><i class="fas fa-plus"></i> Добавить</button>
+        </div>
+      </div>
+      <div class="glass-card animate-in" style="animation-delay:.2s;margin-top:18px">
+        <h3 class="card-title"><i class="fas fa-list"></i> Активные триггеры</h3>
+        <div id="automationList" class="automation-list"></div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE ===== -->
+    <div class="page" id="page-profile">
+      <div class="page-header"><h1 class="page-title">Profile</h1><div class="header-meta">Твой командный центр</div></div>
+      <div class="profile-grid">
+        <div class="glass-card profile-hero animate-in">
+          <div class="profile-avatar-wrap"><div class="profile-avatar" id="profileAvatar">A</div><div class="profile-avatar-ring"></div><button class="change-avatar-btn" id="changeAvatarBtn"><i class="fas fa-camera"></i></button></div>
+          <div class="profile-name" id="profileName">User</div>
+          <div class="profile-username" id="profileUsername"></div>
+          <div class="profile-title-badge" id="profileTitleBadge">Beginner</div>
+          <div class="profile-welcome" id="profileWelcome">Welcome back.</div>
+          <div class="profile-stats-row">
+            <div class="ps-item"><div class="ps-value" id="psTasksDone">0</div><div class="ps-label">Задач</div></div>
+            <div class="ps-item"><div class="ps-value" id="psSessions">0</div><div class="ps-label">Сессий</div></div>
+            <div class="ps-item"><div class="ps-value" id="psStreak">1</div><div class="ps-label">Стрик</div></div>
+            <div class="ps-item"><div class="ps-value" id="psXP">0</div><div class="ps-label">XP</div></div>
+          </div>
+          <div class="city-setting"><i class="fas fa-map-marker-alt"></i><input type="text" id="cityInput" class="city-input" placeholder="Город для погоды"><button class="btn-mini" id="saveCityBtn">Сохранить</button></div>
+        </div>
+        <div class="glass-card profile-level animate-in" style="animation-delay:.1s">
+          <h3 class="card-title"><i class="fas fa-trophy"></i> Уровень</h3>
+          <div class="level-display"><div class="level-number" id="levelNumber">1</div><div class="level-title-txt" id="levelTitle">Beginner</div></div>
+          <div class="level-xp-info"><span id="levelXPCurrent">0 XP</span><span id="levelXPNext">/ 100 XP</span></div>
+          <div class="level-bar-bg"><div class="level-bar-fill" id="levelBarFill" style="width:0%"></div></div>
+          <div class="levels-list">
+            <div class="level-item" data-lv="1"><span class="lv-badge">Lv.1</span> Beginner <span class="lv-req">0</span></div>
+            <div class="level-item" data-lv="2"><span class="lv-badge">Lv.2</span> Apprentice <span class="lv-req">100</span></div>
+            <div class="level-item" data-lv="3"><span class="lv-badge">Lv.3</span> Focused <span class="lv-req">300</span></div>
+            <div class="level-item" data-lv="4"><span class="lv-badge">Lv.4</span> Disciplined <span class="lv-req">600</span></div>
+            <div class="level-item" data-lv="5"><span class="lv-badge">Lv.5</span> Stoic <span class="lv-req">1000</span></div>
+            <div class="level-item" data-lv="6"><span class="lv-badge">Lv.6</span> Master <span class="lv-req">1500</span></div>
+            <div class="level-item" data-lv="7"><span class="lv-badge">Lv.7</span> Ascendant <span class="lv-req">2500</span></div>
+          </div>
+        </div>
+        <div class="glass-card profile-achievements animate-in" style="animation-delay:.2s">
+          <h3 class="card-title"><i class="fas fa-medal"></i> Достижения</h3>
+          <div class="achievements-grid" id="achievementsGrid"></div>
+        </div>
+        <div class="glass-card profile-export animate-in" style="animation-delay:.3s">
+          <h3 class="card-title"><i class="fas fa-file-pdf"></i> Экспорт</h3>
+          <div class="export-preview" id="exportPreview">
+            <div class="ep-row"><i class="fas fa-user"></i><span id="epName">—</span></div>
+            <div class="ep-row"><i class="fas fa-check"></i><span id="epTasks">—</span></div>
+            <div class="ep-row"><i class="fas fa-star"></i><span id="epXP">—</span></div>
+            <div class="ep-row"><i class="fas fa-calendar"></i><span id="epDate">—</span></div>
+          </div>
+          <div class="export-btns">
+            <button class="btn-export" id="exportPDFBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+            <button class="btn-export secondary" id="exportMDBtn"><i class="fas fa-file-alt"></i> MD</button>
+          </div>
+        </div>
+        <div class="glass-card danger-zone animate-in" style="animation-delay:.4s;grid-column:1/-1">
+          <h3 class="card-title" style="color:var(--red)"><i class="fas fa-skull-crossbones"></i> Danger Zone</h3>
+          <div class="danger-actions">
+            <div class="danger-item"><div><div class="danger-title">Panic Mode</div><div class="danger-desc">Завершить сессию</div></div><button class="btn-danger" id="panicBtnProfile"><i class="fas fa-radiation"></i> Panic</button></div>
+            <div class="danger-item"><div><div class="danger-title">Удалить аккаунт</div><div class="danger-desc">Удалить все данные навсегда</div></div><button class="btn-danger" id="destructBtn"><i class="fas fa-skull"></i> Удалить</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- XP POPUP -->
+<div class="xp-popup" id="xpPopup">+<span id="xpPopupVal">10</span> XP</div>
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- AVATAR MODAL -->
+<div class="avatar-modal hidden" id="avatarModal">
+  <div class="avatar-modal-inner glass-card">
+    <h3>Выбери аватар</h3>
+    <div class="avatar-options">
+      <div class="av-opt" data-av="⚡">⚡</div><div class="av-opt" data-av="🔥">🔥</div>
+      <div class="av-opt" data-av="🎯">🎯</div><div class="av-opt" data-av="💎">💎</div>
+      <div class="av-opt" data-av="🚀">🚀</div><div class="av-opt" data-av="🧠">🧠</div>
+      <div class="av-opt" data-av="⚔️">⚔️</div><div class="av-opt" data-av="👑">👑</div>
+      <div class="av-opt" data-av="🌟">🌟</div><div class="av-opt" data-av="🦅">🦅</div>
+    </div>
+    <button class="btn-mini" id="closeAvatarModal">Закрыть</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
